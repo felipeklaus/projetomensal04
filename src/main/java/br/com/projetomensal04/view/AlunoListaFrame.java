@@ -5,6 +5,8 @@ import br.com.projetomensal04.model.Aluno;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 import java.util.List;
@@ -35,11 +37,7 @@ public class AlunoListaFrame extends JFrame {
         JPanel painelBusca = new JPanel(new FlowLayout(FlowLayout.LEFT));
         painelBusca.add(new JLabel("Buscar (nome ou CPF):"));
         txtBusca = new JTextField(25);
-        JButton btnBuscar = new JButton("Buscar");
-        JButton btnLimpar = new JButton("Limpar");
         painelBusca.add(txtBusca);
-        painelBusca.add(btnBuscar);
-        painelBusca.add(btnLimpar);
         painelTopo.add(painelBusca, BorderLayout.SOUTH);
 
         painelPrincipal.add(painelTopo, BorderLayout.NORTH);
@@ -68,12 +66,6 @@ public class AlunoListaFrame extends JFrame {
         btnExcluir.addActionListener(e -> excluirSelecionado());
         btnFechar.addActionListener(e -> dispose());
 
-        btnBuscar.addActionListener(e -> buscar());
-        btnLimpar.addActionListener(e -> {
-            txtBusca.setText("");
-            carregarDados();
-        });
-
         JPanel painelBotoes = new JPanel();
         painelBotoes.setBorder(new EmptyBorder(10, 0, 0, 0));
         painelBotoes.add(btnAtualizar);
@@ -84,7 +76,26 @@ public class AlunoListaFrame extends JFrame {
 
         setContentPane(painelPrincipal);
 
+        // carga inicial
         carregarDados();
+
+        // 🔥 BUSCA EM TEMPO REAL: toda alteração no texto chama buscar()
+        txtBusca.getDocument().addDocumentListener(new DocumentListener() {
+            @Override
+            public void insertUpdate(DocumentEvent e) {
+                buscar();
+            }
+
+            @Override
+            public void removeUpdate(DocumentEvent e) {
+                buscar();
+            }
+
+            @Override
+            public void changedUpdate(DocumentEvent e) {
+                buscar();
+            }
+        });
     }
 
     private void preencherTabela(List<Aluno> alunos) {
